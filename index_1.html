@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The One Cast · Busca de episódios</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Pacifico&display=swap" rel="stylesheet">
+<style>
+/* VOICE: ferramenta de trabalho do consultor, com a identidade do The One Cast
+   IDEA: o estúdio do podcast: faixa azul-marinho com luz laranja, como o cenário
+   PICTURE: a própria busca, grande, sobre o azul-marinho, com o ranking de temas ao lado
+   COLOUR and TYPE: azul-marinho #18324f, laranja #e1733c, branco; Montserrat 800/700/400
+   LAYOUT: faixa marinho com marca, busca e chips; abaixo, resultados + índice de temas */
+:root{color-scheme:light dark;--navy:#18324f;--or:#e1733c;--bg:light-dark(#ffffff,#0e1c2c);--ink:light-dark(#14263b,#eef2f6);--mut:light-dark(#566577,#a3b1c0);--line:light-dark(#dfe5ec,#22374e);--card:light-dark(#f6f8fa,#132538);--orInk:light-dark(#c25a23,#f08a52);--hitBg:light-dark(#fbe3d6,#4a2a1b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Montserrat,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:radial-gradient(120% 140% at 85% -20%,rgba(225,115,60,.28),transparent 55%),var(--navy);color:#fff;border-top:3px solid var(--or)}
+.brand{display:flex;align-items:center;gap:12px;font-weight:600;font-size:14px}
+.brand .wm{font:800 22px/1 Montserrat;letter-spacing:.02em;white-space:nowrap}
+.brand .wm em{font:400 22px/1 Pacifico,cursive;color:var(--or);font-style:normal;margin-left:4px}
+.brand img{height:clamp(72px,9vw,98px);width:auto;display:block}
+.brand .sep{width:1px;height:44px;background:rgba(255,255,255,.35)}
+h1{font:800 clamp(32px,5vw,50px)/1.08 Montserrat,sans-serif;margin:18px 0 20px;text-wrap:balance}
+.sbox{display:flex;gap:10px;flex-wrap:wrap}
+#q{flex:1 1 320px;font:500 19px Montserrat,sans-serif;padding:16px 18px;border-radius:12px;border:2px solid #fff;background:#fff;color:#14263b;min-height:58px}
+#q:focus-visible{outline:3px solid var(--or);outline-offset:3px}
+#clear{min-height:58px;padding:0 20px;border-radius:12px;border:2px solid rgba(255,255,255,.7);background:transparent;color:#fff;font:600 16px Montserrat;cursor:pointer}
+.hint{font-size:14px;margin:12px 0 0;color:rgba(255,255,255,.85)}
+.hint button{font:inherit;background:none;border:0;color:#fff;text-decoration:underline;text-decoration-color:var(--or);text-underline-offset:3px;cursor:pointer;padding:4px 2px;min-height:32px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.chip{font:600 14px Montserrat;border:1.5px solid rgba(255,255,255,.55);background:transparent;color:#fff;border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--or);border-color:var(--or);color:#fff}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:clamp(20px,3vw,40px);align-items:start}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.bar b{font:800 20px Montserrat}
+select{font:16px Montserrat;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:44px}
+.ep{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:18px 20px;margin-bottom:12px}
+.ep header{display:flex;gap:14px;align-items:baseline}
+.num{font:800 26px/1 Montserrat;flex:none;width:3.2ch;color:var(--orInk)}
+.ep h3{font:700 17px/1.35 Montserrat;margin:0}
+.meta{font-size:14px;color:var(--mut);margin:4px 0 10px;display:flex;gap:6px 14px;flex-wrap:wrap}
+.meta span{white-space:nowrap}
+.sum{margin:0 0 10px;font-size:15px;line-height:1.5;max-width:70ch}
+.mom{margin:12px 0 0;padding:12px 14px;border-radius:10px;background:var(--bg);border:1px solid var(--line)}
+.mom b{font-size:14px;display:block;margin-bottom:6px}.mom ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.mom li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;font-size:13.5px;line-height:1.45;align-items:baseline}
+.mom a{font-weight:700;color:var(--orInk);white-space:nowrap;text-decoration:none;min-height:32px;display:inline-flex;align-items:center}
+.mom a:hover{text-decoration:underline}.mom mark{background:var(--hitBg);color:inherit;padding:0 2px;border-radius:3px}
+.mom small{display:block;margin-top:8px;font-size:12.5px;color:var(--mut)}
+.kw{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.kw li{font-size:13px;padding:4px 10px;border-radius:6px;border:1px solid var(--line);background:var(--bg)}
+.kw li i{font-style:normal;color:var(--mut);margin-right:4px;font-weight:700}
+.kw li.hit{background:var(--hitBg);border-color:var(--or)}
+.kw li.hit i{color:var(--orInk)}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.acts a,.acts button{font:600 14px Montserrat;min-height:44px;display:inline-flex;align-items:center;padding:0 16px;border-radius:10px;border:1.5px solid var(--ink);color:var(--ink);background:transparent;text-decoration:none;cursor:pointer}
+.acts a{background:var(--or);border-color:var(--or);color:#fff}
+.empty{padding:28px;border:1px dashed var(--line);border-radius:14px;color:var(--mut)}
+aside{position:sticky;top:16px}
+aside h2{font:800 20px Montserrat;margin:0 0 4px}
+aside p{font-size:14px;color:var(--mut);margin:0 0 14px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 28px;gap:8px;align-items:center;width:100%;background:none;border:0;color:var(--ink);font:500 14px Montserrat;padding:6px 0;cursor:pointer;text-align:left;min-height:44px}
+.row .t{display:block;margin-bottom:4px}
+.row .m{display:block;height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.row .m span{display:block;height:100%;background:var(--or)}
+.row .c{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+.row:focus-visible,.chip:focus-visible,.acts a:focus-visible,.acts button:focus-visible,#clear:focus-visible,#sync:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.note{font-size:13px;color:var(--mut);margin-top:22px;border-top:1px solid var(--line);padding-top:14px}
+.sync{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}.sync p{margin:0 0 10px}
+#sync{font:600 14px Montserrat;min-height:44px;padding:0 16px;border-radius:10px;border:0;background:var(--navy);color:#fff;cursor:pointer}#sync:disabled{opacity:.6}
+:root[data-theme=dark] #sync{background:var(--or)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) #sync{background:var(--or)}}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--navy);color:#fff;border-left:4px solid var(--or);padding:12px 18px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}aside{position:static;order:-1}}
+@media(max-width:600px){#q{font-size:17px}.num{font-size:22px}.brand .sep,.brand .lbl{display:none}}
+</style>
+</head>
+<body>
+<section class="band hero"><div class="wrap">
+  <div class="brand"><img src="logo-branco.png" alt="The One Cast" width="120" height="98"><span class="sep"></span><span class="lbl">Painel do consultor</span></div>
+  <h1>Qual episódio indicar para este cliente?</h1>
+  <form class="sbox" id="f" role="search">
+    <input id="q" type="search" autocomplete="off" placeholder="Digite um tema: vendas, equipe, Instagram, impostos…" aria-label="Buscar por tema ou palavra-chave">
+    <button id="clear" type="button">Limpar</button>
+  </form>
+  <p class="hint">Experimente: <button data-s="paciente diz que vai pensar">paciente diz que vai pensar</button> · <button data-s="funcionário saindo">funcionário saindo</button> · <button data-s="lucro">lucro</button> · <button data-s="Instagram">Instagram</button> · <button data-s="delegar">delegar</button></p>
+  <div class="chips" id="chips"></div>
+</div></section>
+
+<section class="band"><div class="wrap grid">
+  <main>
+    <div class="bar"><b id="count"></b>
+      <label>Ordenar <select id="sort"><option value="rel">Relevância</option><option value="new">Mais recentes</option><option value="old">Mais antigos</option></select></label>
+    </div>
+    <div id="list"></div>
+  </main>
+  <aside>
+    <h2>Índice de temas</h2>
+    <p>Quantos episódios cobrem cada tema. Clique para filtrar.</p>
+    <div id="idx"></div>
+    <div class="sync"><p id="sync-st" role="status"></p></div>
+    <p class="note">As palavras-chave aparecem em ordem de relevância (1 = tema principal). Nos episódios com resumo, palavras-chave e resumo saíram da transcrição; nos demais, do título e do convidado. Os episódios, palavras-chave e resumos são mantidos pela equipe do The One Cast na área de edição do painel.</p>
+  </aside>
+</div></section>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const SUPABASE_URL='https://ylelhuugdjdfwbuecarh.supabase.co';   // ex.: https://abcd1234.supabase.co
+const SUPABASE_KEY='sb_publishable_VlhsT7Gyiqt22uLoLgdGhw_K2m7qiuG';  // chave "anon public" (pode ficar no site)
+const SBH={apikey:SUPABASE_KEY,'Content-Type':'application/json'};
+let SBROWS=null;
+const CH='https://www.youtube.com/@theone-cast/search?query=';
+const D={1:["25/02","zurwX22_IvM"],2:["04/03","vktKHkHskm4"],3:["11/03","DYeV42wscC4"],4:["18/03","c4kqfoZcw8o"],5:["25/03","QPP27qEp8NU"],6:["01/04","oTnzd5giAB8"],7:["08/04","djUjQfrA4lY"],8:["15/04","h_ECoyS2cIE"],9:["22/04","8DpOmfjrmOE"],10:["29/04","Ckk16j5V_KE"],11:["06/05","8JS43vfXGx0"],12:["13/05","F_U6sgcoZkc"],13:["20/05","KqraSPNfZwg"],14:["27/05","UovkXHPyBws"],15:["03/06","DNUUamhRQzY"],16:["10/06","5lBRX1qF8vI"],17:["17/06","tGkp5-WXoeM"],18:["24/06","AXtWjrBL6RM"],19:["01/07","eJsdEbjA1eY"],20:["08/07","qtKrab5moYc"],21:["15/07","qhjgno230b0"],22:["22/07","q_A27DYKns8"],23:["29/07","PNDRDabaqhI"],24:["05/08","nbqWIvKFZHg"],25:["12/08","Y276ubwu3f0"],26:["19/08","Ynuex8kGzwM"],27:["26/08","Vxdby8i8z5Q"],28:["02/09","inTR_OlSwo8"],29:["09/09","shiDPK5NtCw"],30:["16/09","IVlXqcXTwwI"],31:["23/09","guwx52KAkzk"],32:["30/09","Dz6vPortZr0"],33:["07/10","6j-UehUtQa8"],34:["14/10","nZ58s9fMpmc"],35:["21/10","N083ukqfVp4"],36:["11/11","qqUjBvmFKHw"],37:["18/11","dnlEkq8SYOQ"],38:["25/11","dtOLgBP0lyU"]};
+
+const TR={"2": ["Joel Jota conta como levou a disciplina de atleta da Seleção Brasileira para os negócios e fala de alta performance com constância, boas escolhas e visão de longo prazo para o dono do consultório.", ["alta performance", "disciplina e constância", "crenças limitantes", "visão de futuro", "rotina e hábitos", "mentalidade", "protagonismo"]], "3": ["Erick, gestor de clínica há 17 anos, explica os quatro perfis comportamentais (dominante, influente, estável e conforme), qual perfil colocar em cada função, como a recepção, e como zerou a rotatividade da equipe com essa ferramenta.", ["perfil comportamental", "perfil ideal para cada função", "perfil da recepção", "contratação", "rotatividade da equipe", "dominante, influente, estável e conforme", "liderança"]], "4": ["Rafa Brito mostra como perder a vergonha de gravar, testar formatos (carrossel, vídeo, pergunta e resposta), manter constância de postagem e criar conteúdo que atraia o público certo e gere vendas.", ["criação de conteúdo", "vergonha de gravar", "formatos de conteúdo", "constância de postagem", "viralizar", "público-alvo", "Instagram"]], "5": ["Alê Dias mostra por que poucos donos sabem o lucro real do próprio negócio e ensina a “enxergar o tabuleiro de cima”: fechamento mensal, organização financeira entre sócios, recebíveis e parcelamento no cartão.", ["números da clínica", "lucro real", "organização financeira", "fechamento do mês", "sociedade e sócios", "recebíveis e cartão", "indicadores"]], "6": ["Dani Martins explica que o resultado de vendas acompanha a visão do dono, como estruturar o processo comercial e a liderança de vendas, e por que a objeção do paciente costuma ser reflexo de um processo de venda fraco.", ["vendas", "processo comercial", "taxa de conversão", "perfil do dono", "líder comercial", "objeções", "esforço inteligente"]], "7": ["Cleomar Peruzzo ensina a montar um programa de indicação na clínica (passo a passo, responsável, brindes e cashback) e como ele se soma ao tráfego pago, trazendo pacientes que já chegam confiando e fecham mais.", ["indicação", "programa de indicação", "campanha de indicação", "brindes e cashback", "tráfego pago", "funil de pacientes", "encantar o paciente"]], "8": ["Cici Navarro, que tirou o jaleco do branco tradicional e levou branding para as clínicas, fala de diferenciação, autenticidade, experiência memorável e de como deixar de ser opção para virar referência.", ["virar referência", "diferenciação", "branding", "experiência memorável", "autenticidade", "marca", "empreender"]], "17": ["Thaise Peruzzo apresenta as nove etapas de gestão de pessoas, mostra que a maioria pede demissão por causa do líder imediato e ensina a rotina do líder: visitar os setores, medir indicadores, dar feedback e montar planos de ação.", ["liderança", "nove etapas de gestão", "feedback", "indicadores por setor", "demissões e líder imediato", "treinamento e desenvolvimento", "rotina do líder"]], "18": ["Gregori Di Bernardo, dono de cinco clínicas, mostra que o paciente decide nos primeiros dez minutos da avaliação: conexão, perguntas investigativas, autoridade e orientação para tratar a objeção real e evitar o “vou pensar”.", ["paciente que vai pensar", "conexão com o paciente", "avaliação", "fechamento de tratamento", "objeção real", "perguntas investigativas", "autoridade", "ticket alto"]], "19": ["Bruno Andrade, que fez a marca do Neymar, ensina a montar uma carteira com clientes “estrela”, “rubi” e de portfólio, a ter uma mensagem clara e a cuidar da imagem para ser percebido como de alto valor.", ["posicionamento estratégico", "cliente estrela", "portfólio de clientes", "mensagem clara", "imagem pessoal", "alto valor", "networking e mastermind"]], "20": ["Marília Andriolli fala de autoconfiança e marca pessoal para a profissional de saúde: largar o mito da “mulher maravilha” e da perfeição, organizar a agenda com preparo e construir confiança com pequenos comportamentos diários.", ["marca pessoal", "autoconfiança", "imagem profissional", "agenda e preparo", "mulher empreendedora", "perfeccionismo", "conversas difíceis"]], "14": ["Roberto Bueno, fundador do Grupo Icom, conta como saiu de um boteco e de uma garagem até uma empresa de mais de R$ 200 milhões: coragem, resiliência, precificação, cuidar de pessoas e cultura, e não desistir antes de “pular o muro”.", ["trajetória empreendedora", "persistência e coragem", "resiliência", "cultura e pessoas", "precificação", "comunicação com o paciente", "legado e família"]], "15": ["Ricardo Novack mostra como gerar faturamento com marketing sem investimento, usando a base que a clínica já tem: reativar pacientes que não fecharam ou sumiram, mandar mensagens e ligações estruturadas e criar um sistema ativo de pedir indicação.", ["dinheiro na mesa", "pacientes que não fecharam", "reativar pacientes inativos", "marketing sem investimento", "pedir indicação", "mensagens e ligações para pacientes", "ticket médio"]], "16": ["Patrícia Vasques ensina a usar o Instagram para atrair pacientes: Instagram em nome do profissional, vídeos humanizados em vez de posts de agência, uma hora por semana para gravar, palavras-chave, teleprompter, gancho nos primeiros segundos, feed para atrair e stories para relacionar.", ["Instagram", "captação de pacientes", "gravar vídeos", "perfil pessoal x perfil da clínica", "palavras-chave e SEO no Instagram", "gancho e chamada para ação", "stories e social selling", "depoimentos de pacientes"]], "32": ["Alysson e George, casal sócio de uma clínica de R$ 7,5 milhões/ano, mostram como personalizar a experiência e a venda pelo perfil do paciente (PNL visual, auditivo, cinestésico e DISC), do primeiro contato ao fechamento, com time treinado e o “triplo check”.", ["experiência do paciente", "personalização do atendimento", "PNL: visual, auditivo e cinestésico", "perfil DISC do paciente", "jornada do paciente", "antecipar objeções", "treinamento da equipe", "indicação"]], "22": ["Fê Pereira explica quando a clínica está pronta para crescer, seja com mais salas ou com uma nova unidade, pelos indicadores de lucratividade, taxa de ocupação, rotatividade e NPS, e os cinco pilares de uma expansão segura: maturidade, sócio certo, financeiro, protagonismo e família.", ["expansão", "nova unidade", "momento certo de expandir", "indicadores: lucratividade, ocupação, turnover e NPS", "sócio para nova unidade", "planejamento reverso de lucro", "clínica como investimento", "família e decisão"]], "27": ["Géris Cavalcante mostra como montar o processo comercial em quatro pilares (atração, qualificação, conversão e fidelização): medir canais de aquisição, ter uma CRC que qualifica, as três camadas de decisão do paciente, a regra “aceita, transforma e devolve” para objeções e planos de acompanhamento recorrentes.", ["processo comercial", "funil de vendas", "canais de aquisição", "CRC e qualificação", "objeções: aceita, transforma e devolve", "ticket médio alto", "plano de acompanhamento e recorrência", "treinamento do time comercial"]], "28": ["Fábio Netto ensina a faturar com marketing interno de custo zero, usando a base de pacientes: campanha de retorno bem feita, cronograma de campanhas com meta diária e responsável, script para a secretária e, depois, campanhas de indicação e marketing externo.", ["campanha de retorno", "marketing interno", "indicação", "cronograma de campanhas", "meta diária da secretária", "reativar pacientes", "fidelização", "prevenção e reavaliação"]], "29": ["Daniel Palhares mostra como escalar a clínica sem perder qualidade: quebrar a crença de que só o dono atende bem, criar processos internos e controle de qualidade, fazer onboarding de novos profissionais e parceiros e contratar priorizando caráter.", ["escalar a clínica", "qualidade de entrega", "processos internos", "onboarding de profissionais", "contratação", "ninguém é insubstituível", "controle de qualidade", "satisfação do cliente"]], "30": ["Diego Santana ensina a fechar mais tratamentos: escuta ativa e pergunta da dor, envolver o decisor, revelar a objeção antes do preço, gerar valor antes de apresentar o investimento, oferecer entrada com PIX ou cartão e fazer follow-up.", ["objeções", "fechamento de tratamento", "decisor", "apresentar o preço", "entrada e parcelamento", "escuta ativa", "follow-up", "vendas"]], "34": ["Bruno Saragioto fala de tecnologia, dados e inovação na clínica: como rentabilizar equipamentos como o scanner, olhar a jornada de clientes, procedimentos e financeiro pelos dados, e profissionalizar a gestão mesmo em clínica pequena, sem perder o lado humano.", ["tecnologia", "dados e indicadores", "scanner e escaneamento", "inovação", "clínica pequena", "profissionalização da gestão", "experiência do paciente", "inteligência artificial"]], "35": ["Breno e Caio mostram como a inteligência artificial ajuda a padronizar diagnóstico e plano de tratamento entre todos os dentistas, a explicar o raio-x ao paciente com clareza e a melhorar a experiência: odontologia de relacionamento, cobrança de avaliação, feedback contínuo e gestão do tratamento.", ["inteligência artificial", "padronizar diagnóstico", "comunicação com o paciente", "experiência do paciente", "odontologia de relacionamento", "cobrar avaliação", "feedback e NPS", "gestão do tratamento"]], "38": ["Danilo Rosseto mostra os gargalos que fazem o dono trabalhar muito sem a clínica crescer: formas de pagamento (boleto, cartão, inadimplência), ticket médio da oportunidade x ticket médio da venda, lucratividade e os indicadores para achar onde está o problema.", ["clínica que não cresce", "gargalos do negócio", "formas de pagamento", "boleto e inadimplência", "ticket médio", "lucratividade", "indicadores", "oportunidades de venda"]], "21": ["Karina Bronholo fala de saúde mental da equipe e da atualização da NR-1 (riscos psicossociais): a clínica responde pelo ambiente de trabalho, precisa de laudo e PGR, e a mudança começa no líder, “lavando a escada de cima para baixo”, com comunicação respeitosa, reconhecimento e metas claras.", ["burnout e saúde mental da equipe", "NR-1 e riscos psicossociais", "laudo e PGR", "liderança", "comunicação com a equipe", "reconhecimento", "meta de resultado x meta de desempenho", "retenção de colaboradores"]], "23": ["Maria Cláudia Coutinho saiu de R$ 40 mil por mês para quase R$ 7 milhões por ano fazendo “o básico bem feito”: equipe treinada, liderança e cultura, separar PF e PJ, precificação, processo de venda, boleto com inadimplência controlada e reunião semanal com roteiro pronto.", ["sair do operacional", "básico bem feito", "reunião semanal com a equipe", "liderança e cultura", "separar PF e PJ", "precificação", "boleto e inadimplência", "autonomia da equipe"]], "24": ["Jacque Poli mostra como o medo de delegar trava o crescimento: a sobrecarga do dono, colocar processos e pessoas para sair do operacional, investir em tráfego pago e redes sociais com ética e manter constância e disciplina.", ["delegar", "medo de delegar", "sobrecarga do dono", "sair do operacional", "processos", "tráfego pago e redes sociais", "constância e disciplina", "crescimento da clínica"]], "25": ["Hugo Dalazoana ensina a construir uma cultura forte com pilares culturais claros (excelência na execução, over delivery, atendimento personalizado, feedback, desenvolvimento) e a usá-los na contratação, nas reuniões, no reconhecimento e no exemplo do líder.", ["cultura organizacional", "pilares culturais", "contratação pela cultura", "feedback", "over delivery", "atendimento personalizado", "liderança pelo exemplo", "destaque do mês"]], "26": ["Rafael Landim ensina a organizar as finanças e ter lucro real: sair do “bolo doido” separando PF e PJ, diferenciar custo estratégico de não estratégico, enxergar custos invisíveis, evitar antecipar cartão e cheque especial e calcular o faturamento ideal.", ["finanças da clínica", "lucro real", "separar PF e PJ", "custo estratégico", "custos invisíveis", "fluxo de caixa e capital de giro", "antecipação de cartão", "faturamento ideal"]], "31": ["Stella Palhares mostra que a experiência do cliente depende da experiência do colaborador: senso de pertencimento, clareza de função, onboarding com padrinho, reconhecimento (como o “girassol do mês”), datas especiais e um ambiente bem cuidado.", ["engajar e reter colaboradores", "experiência do colaborador", "pertencimento", "onboarding", "reconhecimento da equipe", "clareza de função", "ambiente de trabalho", "experiência do cliente"]], "33": ["Rita Silva explica o que muda com a reforma tributária (IBS e CBS) e por que formalizar o pagamento aos dentistas parceiros (PF com retenção ou PJ com nota), além de Simples Nacional e fator R, lucro presumido, pró-labore e distribuição de lucros para pagar menos impostos dentro da lei.", ["reforma tributária", "impostos", "pagamento a profissionais parceiros", "nota fiscal", "Simples Nacional e fator R", "lucro presumido", "pró-labore e distribuição de lucros", "contador"]], "36": ["Pedro Camargo mostra que a má gestão nasce da falta de controle: controle financeiro e conciliação bancária, controle de estoque e de compras, papel do gerente, uso do sistema de gestão e segmentação de agenda, inclusive em clínica pequena.", ["má gestão", "controle financeiro", "conciliação bancária", "controle de estoque", "compras", "gerente da clínica", "sistema de gestão", "lucratividade"]], "37": ["Zarí Figueredo ensina a montar uma máquina de vendas: ter um líder comercial, prospectar por canais de influência ativa (redes sociais, recompra, campanha de indicação), aumentar a percepção de valor e o nível de consciência do paciente e agir como protagonista mesmo sem recurso.", ["percepção de valor", "máquina de vendas", "prospecção", "líder comercial", "campanha de indicação", "nível de consciência do paciente", "recompra", "faturamento"]]};
+const TRG={"pablo": ["Como reduzir faltas e no-show na sua clínica com Pablo Vasconcellos", "Pablo Vasconcellos mostra que a falta é sintoma da jornada, não do paciente: criar conexão e compromisso no agendamento, responder o lead em até 30 segundos, checklist e script, vídeo personalizado de lembrete, confirmar e lembrar, reagendar quem faltou e cobrança humanizada.", ["faltas e no-show", "comparecimento", "confirmação de consulta", "vídeo de lembrete para o paciente", "tempo de resposta ao lead", "jornada do paciente", "reagendamento", "personalização"], ["Experiência do paciente", "Vendas"]]};
+const E=[
+[38,'O Erro que Faz Você Trabalhar Muito e a Clínica Não Crescer','Danilo Rosseto','1:27:08','332',['Gestão','Mentalidade'],['clínica que não cresce','trabalhar muito','gargalos do negócio','dono no operacional','produtividade','gestão']],
+[37,'Como aumentar a percepção de valor e faturar mais','Zarí Figueredo','1:32:48','1,8 mil',['Vendas','Posicionamento'],['percepção de valor','faturamento','preço e precificação','ticket médio','valorização do tratamento']],
+[36,'O perigo da má gestão em clínicas','Pedro Camargo','1:25:38','1,4 mil',['Gestão'],['má gestão','erros de gestão','gestão de clínica','processos','indicadores']],
+[0,'Como Atrair Mais Pacientes: As Melhores Estratégias de Marketing para sua clínica','Compilado de episódios','40:46','5,9 mil',['Marketing'],['captação de pacientes','estratégias de marketing','marketing para clínicas','redes sociais','anúncios']],
+[35,'Como usar IA para padronizar diagnósticos na clínica','Breno e Caio','1:19:49','382 mil',['Tecnologia'],['inteligência artificial','diagnóstico','padronização','protocolo clínico','tecnologia']],
+[34,'Como Usar Tecnologia e Dados para Crescer Sua Clínica','Bruno Saragioto','1:15:15','988 mil',['Tecnologia','Gestão'],['dados','tecnologia','indicadores','software de gestão','decisão baseada em números','crescimento']],
+[33,'O Que a Reforma Tributária Vai Mudar na Sua Clínica','Rita Silva','1:13:34','995 mil',['Finanças'],['reforma tributária','impostos','planejamento tributário','contabilidade','custos']],
+[32,'Como Criar Experiência Memorável para o Paciente','Alyson e George','1:02:02','955 mil',['Experiência do paciente'],['experiência do paciente','atendimento','encantamento','jornada do paciente','fidelização']],
+[31,'Como Engajar e Reter Colaboradores na Sua Clínica','Stella Palhares','1:06:19','809 mil',['Equipe'],['retenção de colaboradores','engajamento da equipe','rotatividade','clima organizacional','gestão de pessoas']],
+[30,'Como Quebrar Objeções e Fechar Mais Tratamentos na Sua Clínica','Diego Santana','1:24:37','1,2 mi',['Vendas'],['objeções','fechamento de tratamento','conversão','orçamento','negociação','vendas']],
+[29,'Como escalar sua clínica sem perder qualidade de serviço','Daniel Palhares','1:04:42','255 mil',['Expansão'],['escalar a clínica','qualidade do serviço','padronização','processos','crescimento']],
+[28,'Como criar campanha de indicação e fidelizar seus pacientes','Fábio Netto','1:10:35','227 mil',['Marketing','Experiência do paciente'],['indicação','campanha de indicação','fidelização','boca a boca','retenção de pacientes']],
+[27,'Como estruturar o processo comercial da sua clínica','Geris Cavalcante','1:22:19','248 mil',['Vendas'],['processo comercial','funil de vendas','CRC e recepção','follow-up','conversão','vendas']],
+[26,'Como organizar as finanças da sua Clínica e ter lucro real','Rafael Landim','1:31:01','229 mil',['Finanças'],['finanças','lucro real','fluxo de caixa','custos','DRE','precificação']],
+[25,'Como Construir Cultura Organizacional Forte na Sua Clínica','Hugo Dalazoana','1:21:27','363 mil',['Equipe','Liderança'],['cultura organizacional','valores','equipe','liderança','engajamento']],
+[24,'Por Que o Medo de Delegar Está Impedindo Sua Clínica de Crescer?','Jacque Poli','1:17:13','194 mil',['Liderança'],['delegar','medo de delegar','centralização','confiança na equipe','crescimento']],
+[23,'Como Sair do Operacional e multiplicar o lucro da Sua Clínica','Maria Cláudia','1:07:42','813 mil',['Gestão','Liderança'],['sair do operacional','lucro','dono gestor','delegar','tempo e qualidade de vida']],
+[22,'Como descobrir qual é o momento certo para expandir sua clínica','Fe Pereira','1:25:07','358 mil',['Expansão'],['expansão','momento certo de expandir','nova unidade','investimento','planejamento']],
+[21,'Como Parar de Perder Colaboradores na sua clínica por Burnout','Ka Bronholo','58:46','972 mil',['Equipe'],['burnout','perda de colaboradores','sobrecarga da equipe','saúde mental da equipe','retenção de colaboradores']],
+[20,'Como Construir Marca Pessoal Sendo Profissional de Saúde','Marília Andriolli','1:24:33','389 mil',['Posicionamento','Marketing'],['marca pessoal','autoridade','posicionamento','redes sociais','imagem profissional']],
+[19,'Posicionamento Estratégico Para negócios na área da saúde','Bruno Andrade','1:13:49','939 mil',['Posicionamento'],['posicionamento estratégico','diferenciação','nicho','público-alvo','estratégia']],
+[18,'Por Que Pacientes que Saem para Pensar Nunca Voltam','Gregori Di Bernardo','1:09:59','682 mil',['Vendas'],['paciente que vai pensar','objeções','fechamento de tratamento','follow-up','orçamento','conversão']],
+[17,'9 etapas de gestão que todo dono de clínica precisa dominar','Thaise Peruzzo','1:05:07','205 mil',['Gestão'],['etapas de gestão','gestão de clínica','processos','organização','método']],
+[16,'Como Usar o Instagram para Atrair Mais Pacientes','Patrícia Vasques','1:18:48','3,3 mi',['Marketing'],['Instagram','captação de pacientes','conteúdo','redes sociais','engajamento']],
+[15,'O Erro que Faz Sua Clínica Deixar Dinheiro na Mesa Todo Mês','Ricardo Novack','1:09:11','4,1 mi',['Gestão','Vendas'],['dinheiro na mesa','faturamento','oportunidades perdidas','conversão','gestão']],
+[14,'35 Anos Sem Desistir: A Jornada de Roberto Bueno','Roberto Bueno','1:20:30','1,9 mi',['Mentalidade'],['trajetória','persistência','carreira longa','superação','inspiração']],
+[13,'Como Blindar Sua Clínica e Proteger Seu Patrimônio','Ícaro Rollemberg','1:05:37','1,9 mi',['Jurídico e patrimônio'],['proteção patrimonial','blindagem da clínica','sucessão','holding','riscos jurídicos']],
+[12,'Como Contratar e Liderar uma Equipe de Alta Performance','Jojo Rodrigues','1:28:58','224 mil',['Equipe','Liderança'],['contratação','recrutamento','alta performance','liderança','equipe']],
+[11,'O Que Ninguém Te Conta Sobre Posicionamento na Área da Saúde','Jéssica Santos','46:29','2,5 mil',['Posicionamento'],['posicionamento','autoridade','marca','diferenciação']],
+[10,'Como Sair do Operacional e Virar o Líder que Sua Clínica Precisa','Fábio Netto','1:15:03','250 mil',['Liderança','Gestão'],['liderança','sair do operacional','dono gestor','delegar','gestão do tempo']],
+[9,'Como Transformar a Experiência do Paciente em Resultado','Déborah e Murilo','1:05:02','62 mil',['Experiência do paciente'],['experiência do paciente','atendimento','resultado','jornada do paciente','fidelização']],
+[8,'Como parar de ser opção e virar Referência na área da saúde','Cici Navarro','1:09:56','1,4 mi',['Posicionamento'],['virar referência','autoridade','diferenciação','posicionamento','valor percebido']],
+[7,'Como Fazer Para Seus Pacientes Te Indicarem Mais','Cleomar Peruzzo','1:07:35','2,4 mi',['Marketing','Experiência do paciente'],['indicação','boca a boca','fidelização','experiência do paciente']],
+[6,'Como destravar as vendas da sua clínica','Dani Martins','1:03:41','1,2 mi',['Vendas'],['vendas','destravar vendas','conversão','fechamento de tratamento','comercial']],
+[5,'Como Enxergar os Números da Sua Clínica com Clareza','Alê Dias','1:09:31','1,6 mi',['Finanças','Gestão'],['números da clínica','indicadores','gestão financeira','faturamento','lucro']],
+[4,'Como utilizar o poder da criação de conteúdo na sua clínica','Rafa Brito','1:21:12','7,9 mil',['Marketing'],['criação de conteúdo','redes sociais','vídeo','autoridade','Instagram']],
+[3,'Como aplicar perfil comportamental na liderança de clínicas','Erick Fioretti','1:04:56','3 mi',['Liderança','Equipe'],['perfil comportamental','liderança','gestão de pessoas','contratação','equipe']],
+[2,'Como se tornar a principal fonte de crescimento do seu consultório','Joel Jota','1:21:04','584 mil',['Mentalidade'],['crescimento pessoal','alta performance','mentalidade','protagonismo','consultório']],
+[1,'Como atrair pacientes para consultórios usando redes sociais','Ricardo Novack','1:21:27','3,7 mi',['Marketing'],['redes sociais','captação de pacientes','Instagram','TikTok','YouTube','conteúdo']]
+].map((r,i)=>({n:r[0],t:r[1],g:r[2],d:r[3],v:r[4],cat:r[5],kw:(TR[r[0]]||[])[1]||r[6],s:(TR[r[0]]||[])[0]||'',ord:i,views:pv(r[4]),dt:(D[r[0]]||[])[0]||'',id:(D[r[0]]||[])[1]||''}));
+const link=e=>e.id?'https://www.youtube.com/watch?v='+e.id:CH+encodeURIComponent(e.t);
+function pv(s){const m=s.replace('.','').replace(',','.');const x=parseFloat(m);return /mi/.test(s)?x*1e6:/mil/.test(s)?x*1e3:x}
+const SYN={funcionario:'colaboradores equipe',funcionarios:'colaboradores equipe',colaborador:'colaboradores',time:'equipe',saindo:'perda retenção rotatividade',turnover:'rotatividade retenção',rh:'gestão de pessoas contratação',contratar:'contratação',
+pensar:'vai pensar objeções',objecao:'objeções',fechar:'fechamento',orcamento:'orçamento fechamento',vender:'vendas',venda:'vendas',comercial:'vendas processo comercial',crc:'crc',secretaria:'crc recepção',recepcao:'recepção atendimento',
+captar:'captação pacientes',captacao:'captação pacientes',atrair:'captação pacientes',agenda:'captação pacientes',marketing:'marketing captação',insta:'instagram',instagram:'instagram redes',tiktok:'tiktok redes',youtube:'youtube',video:'vídeo conteúdo',anuncio:'anúncios',trafego:'anúncios marketing',
+imposto:'impostos tributária',impostos:'tributária',tributo:'tributária',contador:'contabilidade',dinheiro:'lucro faturamento finanças',caixa:'fluxo de caixa',financeiro:'finanças gestão financeira',preco:'precificação percepção valor',caro:'percepção valor preço',
+ia:'inteligência artificial',ai:'inteligência artificial',chatgpt:'inteligência artificial',software:'tecnologia software',sistema:'software tecnologia',
+disc:'perfil comportamental',lider:'liderança',chefe:'liderança',delegacao:'delegar',sozinho:'operacional delegar centralização',cansado:'burnout sobrecarga trabalhar muito',esgotado:'burnout',
+indicar:'indicação',indicacoes:'indicação',fidelizar:'fidelização',fidelidade:'fidelização',voltar:'retenção fidelização',
+patrimonio:'proteção patrimonial',processo:'processos',holding:'holding patrimonial',juridico:'jurídicos',sucessao:'sucessão',
+expandir:'expansão',filial:'nova unidade expansão',crescer:'crescimento',escala:'escalar',franquia:'escalar expansão',
+marca:'marca posicionamento',autoridade:'autoridade',nicho:'nicho posicionamento',motivacao:'mentalidade inspiração',desistir:'persistência'};
+const N=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const STOP=new Set('a o e de da do das dos em no na para por com que um uma os as meu minha sua seu ta esta diz clinica cliente'.split(' '));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const SHEET='1yvTMZvTxSrbdX9-Ux8H7bP7n-ar37hZWSkN8MzDO7SE';
+let cat=null,ALL=E.map(e=>({...e})),SH=null,DB=null,MCP=null,syncing=false;
+function terms(q){const base=N(q).split(/[^a-z0-9]+/).filter(w=>w.length>1&&!STOP.has(w));const out=[];for(const w of base){out.push({w,s:1});const syn=SYN[w];if(syn)for(const x of N(syn).split(' '))out.push({w:x,s:.7})}return out}
+const hitWord=(text,w)=>{const t=N(text);return t.includes(w)||(w.length>4&&t.includes(w.slice(0,-1)))};
+function score(e,T){if(!T.length)return{sc:1,hits:new Set()};let sc=0;const hits=new Set();const matched=new Set();
+for(const {w,s} of T){let best=0;e.kw.forEach((k,i)=>{if(hitWord(k,w)){hits.add(i);best=Math.max(best,10-i*1.4)}});
+if(hitWord(e.t,w))best=Math.max(best,5);if(e.s&&hitWord(e.s,w))best=Math.max(best,2.5);if(hitWord(e.g,w))best=Math.max(best,8);if(e.cat.some(c=>hitWord(c,w)))best=Math.max(best,3);
+if(best){sc+=best*s;matched.add(w)}}
+return{sc,hits}}
+const ytId=u=>{const m=String(u||'').match(/(?:v=|youtu\.be\/|shorts\/)([\w-]{11})/);return m?m[1]:''};
+const RULES=[['Vendas',/vend|objec|comercial|fechar|fechamento|orcament|conversa/],['Equipe',/equipe|colaborador|contrat|cultura|burnout|time /],['Liderança',/lider|deleg|operacional/],['Finanças',/financ|lucro|tribut|imposto|custo|caixa|numero/],['Marketing',/marketing|instagram|redes|conteudo|atrair|indica|anunci/],['Posicionamento',/posicion|marca|referencia|autoridade/],['Experiência do paciente',/experiencia|atendimento|jornada/],['Tecnologia',/\bia\b|inteligencia artificial|tecnolog|dados|software/],['Expansão',/expan|escal|unidade/],['Jurídico e patrimônio',/patrimon|juridic|sucessao|holding/],['Gestão',/gestao|processo|organiza/]];
+function newEp(r,id,n){const gk=Object.keys(TRG).find(k=>N(r.guest).includes(k));if(gk){const G=TRG[gk];return{n,t:(r.tema||'').trim()||G[0],g:r.guest||'—',d:'',v:'',views:0,cat:G[3],kw:[...new Set([...r.kw,...G[2]])],s:G[1],dt:(r.date||'').slice(0,5),yr:(r.date||'').slice(6,10),id,fromSheet:true}}
+const t=(r.tema||'').trim()||('Episódio com '+(r.guest||'convidado'));const base=N(t+' '+r.kw.join(' '));
+let c=RULES.filter(([,re])=>re.test(base)).map(([c])=>c).slice(0,2);if(!c.length)c=['Gestão'];
+const core=t.split(/\s+com\s+/i)[0].replace(/^(como|por que|o que)\s+/i,'').trim().toLowerCase();
+return{n,t,g:r.guest||'—',d:'',v:'',views:0,cat:c,kw:r.kw.length?r.kw:[core].filter(Boolean),dt:(r.date||'').slice(0,5),yr:(r.date||'').slice(6,10),id,fromSheet:true}}
+function merge(){if(SBROWS){ALL=SBROWS.map(r=>{const d=r.data_postagem||'';return{n:r.numero||0,t:r.titulo,g:r.convidado||'—',d:r.duracao||'',v:'',views:0,cat:(r.temas&&r.temas.length)?r.temas:['Gestão'],kw:r.palavras_chave||[],s:r.resumo||'',dt:d?d.slice(8,10)+'/'+d.slice(5,7):'',yr:d.slice(0,4),id:r.youtube_id||''}});ALL.forEach((e,i)=>e.ord=i);buildIdx();return}
+ALL=E.map(e=>({...e}));if(SH&&Array.isArray(SH.rows)){let maxN=Math.max(...E.map(e=>e.n));const extra=[];
+for(const r0 of SH.rows){const r={date:String(r0.date||''),guest:String(r0.guest||''),tema:String(r0.tema||''),link:String(r0.link||''),kw:Array.isArray(r0.kw)?r0.kw.map(String).filter(Boolean):[]};
+const id=ytId(r.link);const dm=r.date.slice(0,5);const e=dm&&ALL.find(x=>x.dt===dm&&(!r.date.slice(6)||r.date.slice(6,10)==='2026'));
+if(/compilad|reprise/i.test(r.guest)){const c=ALL.find(x=>!x.n);if(c&&id&&!c.id)c.id=id;continue}
+if(e){if(id)e.id=id;if(r.kw.length)e.kw=[...new Set([...r.kw,...e.kw])].slice(0,8)}else if(id)extra.push(r)}
+const key=r=>r.date.slice(6,10)+r.date.slice(3,5)+r.date.slice(0,2);extra.sort((a,b)=>key(a)<key(b)?-1:1);
+extra.forEach(r=>ALL.push(newEp(r,ytId(r.link),++maxN)));
+ALL.sort((a,b)=>(b.fromSheet?1:0)-(a.fromSheet?1:0)||(a.fromSheet&&b.fromSheet?(b.n-a.n):0));}
+ALL.forEach((e,i)=>e.ord=i);buildIdx()}
+function buildIdx(){const CATS=[...new Set(ALL.flatMap(e=>e.cat))];const counts=CATS.map(c=>[c,ALL.filter(e=>e.cat.includes(c)).length]).sort((a,b)=>b[1]-a[1]);const max=counts[0][1];
+$('chips').innerHTML='<button class="chip" data-c="">Todos</button>'+counts.map(([c])=>`<button class="chip" data-c="${esc(c)}">${esc(c)}</button>`).join('');
+$('idx').innerHTML=counts.map(([c,n])=>`<button class="row" data-c="${esc(c)}"><span><span class="t">${esc(c)}</span><span class="m"><span style="width:${n/max*100}%"></span></span></span><span class="c">${n}</span></button>`).join('')}
+
+let TSD=null,tsLoading=false;
+async function loadTS(){if(TSD||tsLoading)return;tsLoading=true;try{const r=await fetch('ts.json');TSD=await r.json()}catch(_){TSD={}}tsLoading=false;render()}
+const NC=t=>[...t].map(c=>N(c)||' ').join('');
+const hms=s=>{const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=String(s%60).padStart(2,'0');return h?h+':'+String(m).padStart(2,'0')+':'+x:m+':'+x};
+function moments(n,T){const L=TSD[String(n)]||[];const sc=[];const W=N($('q').value).split(/[^a-z0-9]+/).filter(w=>w.length>1&&!STOP.has(w));const BG=W.slice(1).map((w,i)=>W[i]+' '+w);const TT=T.filter(x=>x.w.length>3);for(const [s,t] of L){const nt=NC(t);let v=0,at=-1,len=0;for(const g of BG){const i=nt.indexOf(g);if(i>=0){v+=3;if(at<0){at=i;len=g.length}}}for(const {w,s:wt} of TT){let i=nt.indexOf(w),l=w.length;if(i<0&&w.length>4){i=nt.indexOf(w.slice(0,-1));l=w.length-1}if(i>=0){v+=wt;if(at<0){at=i;len=l}}}if(v>0)sc.push([v,s,t,at,len])}
+sc.sort((a,b)=>b[0]-a[0]||a[1]-b[1]);const pick=[];for(const x of sc){if(pick.length>=5)break;if(pick.every(p=>Math.abs(p[1]-x[1])>=90))pick.push(x)}return pick.sort((a,b)=>a[1]-b[1])}
+function fillMoments(T){document.querySelectorAll('.mom[data-n]').forEach(el=>{const P=moments(el.dataset.n,T);if(!P.length){el.remove();return}const id=el.dataset.id;
+el.innerHTML='<b>Onde o tema aparece no episódio</b><ol>'+P.map(([v,s,t,i,l])=>{const a=Math.max(0,i-70),b=Math.min(t.length,i+l+110);const pre=(a>0?'…':'')+t.slice(a,i),mid=t.slice(i,i+l),post=t.slice(i+l,b)+(b<t.length?'…':'');
+return `<li><a href="https://www.youtube.com/watch?v=${encodeURIComponent(id)}&t=${Math.max(0,s-10)}s" target="_blank" rel="noopener">≈ ${hms(s)}</a><span>${esc(pre)}<mark>${esc(mid)}</mark>${esc(post)}</span></li>`}).join('')+'</ol><small>Minutagem aproximada, a partir da transcrição da gravação: o link abre alguns segundos antes.</small>'})}
+
+const DAY=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const TIPO={open:'abriu',search:'busca',watch:'assistir',moment:'minuto',copy:'copiar'};
+function track(t,x){if(!SBROWS)return;x=x||{};const body={tipo:TIPO[t],termo:x.q||null,episodio:x.ep?String(x.ep).slice(0,12):null,resultados:typeof x.n==='number'?x.n:null};try{fetch(SUPABASE_URL+'/rest/v1/toc_uso',{method:'POST',headers:Object.assign({Prefer:'return=minimal'},SBH),body:JSON.stringify(body),keepalive:true}).catch(()=>{})}catch(_){}}
+let qTimer,lastQ='';
+function trackSearch(q,n){clearTimeout(qTimer);if(q.length<3)return;qTimer=setTimeout(()=>{if(q!==lastQ){lastQ=q;track('search',{q:q.slice(0,80),n})}},2500)}
+function render(){const q=$('q').value.trim();const T=terms(q);let rs=ALL.filter(e=>!cat||e.cat.includes(cat)).map(e=>({e,...score(e,T)})).filter(r=>r.sc>0);
+const so=$('sort').value;const cp=(a,b)=>(a.e.n?0:1)-(b.e.n?0:1);rs.sort(so==='new'?(a,b)=>cp(a,b)||a.e.ord-b.e.ord:so==='old'?(a,b)=>cp(a,b)||b.e.ord-a.e.ord:(a,b)=>cp(a,b)||b.sc-a.sc||a.e.ord-b.e.ord);
+trackSearch(q,rs.length);$('count').textContent=rs.length+(rs.length===1?' episódio':' episódios')+(q||cat?' encontrados':' no canal');
+$('list').innerHTML=rs.length?rs.map(({e,hits})=>{const lbl=e.n?'EP '+e.n:'Compilado';const url=link(e);
+return `<article class="ep"><header><span class="num">${e.n||'+'}</span><div><h3>${esc(e.t)}</h3><div class="meta"><span>${esc(lbl)}${e.dt?' · '+esc(e.dt)+'/'+esc(e.yr||'2026'):''}</span><span>${esc(e.g)}</span>${e.d?`<span>${esc(e.d)}</span>`:''}<span>${e.cat.map(esc).join(' · ')}</span>${e.fromSheet?'<span>novo, vindo da planilha</span>':''}</div>
+${e.s?`<p class="sum">${esc(e.s)}</p>`:''}
+<ol class="kw">${e.kw.map((k,i)=>`<li class="${hits.has(i)?'hit':''}"><i>${i+1}</i>${esc(k)}</li>`).join('')}</ol>
+${q&&e.n&&e.id?`<div class="mom" data-n="${e.n}" data-id="${esc(e.id)}"></div>`:''}
+<div class="acts"><a href="${esc(url)}" target="_blank" rel="noopener">Assistir no YouTube</a><button data-copy="${e.ord}">Copiar link</button></div></div></header></article>`}).join('')
+:`<div class="empty">Nenhum episódio para "${esc(q)}"${cat?' em '+esc(cat):''}. Tente uma palavra mais geral, como vendas, equipe, gestão ou marketing.</div>`;
+document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.c===cat));
+if(q&&T.length){if(TSD)fillMoments(T);else loadTS()}
+try{localStorage.setItem('toc-q',JSON.stringify({q,cat,so}))}catch(_){}}
+const fmt=t=>{const d=new Date(t);return d.toLocaleDateString('pt-BR')+' às '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})};
+function status(msg){$('sync-st').textContent=msg||(SH&&SH.at?'Planilha sincronizada em '+fmt(SH.at)+'.':'Usando a lista base de episódios.')}
+function vals(p){if(typeof p==='string'){try{p=JSON.parse(p)}catch(_){}}if(p&&p.structuredContent)p=p.structuredContent;if(p&&Array.isArray(p.content)&&p.content[0]&&typeof p.content[0].text==='string'){try{p=JSON.parse(p.content[0].text)}catch(_){}}return p&&Array.isArray(p.values)?p.values:null}
+function parse(V){const hd=V[0].map(x=>N(String(x||'')).trim());const col=f=>hd.findIndex(f);
+const cD=col(x=>x.startsWith('data')),cG=col(x=>x.includes('convidado')),cX=col(x=>x.includes('extenso')),cL=col(x=>x.includes('link')),cT=col(x=>x==='tema'||x.startsWith('tema')),cK=col(x=>x.includes('palavra')&&!x.includes('seo')),cS=col(x=>x.includes('seo')||x.startsWith('tag'));
+const rows=[];for(const r of V.slice(1)){const g=k=>k>=0&&r[k]!=null?String(r[k]).trim():'';let link=[g(cX),g(cL)].find(u=>ytId(u))||r.map(String).find(u=>ytId(u))||'';
+const row={date:g(cD),guest:g(cG),tema:g(cT),link,kw:[...new Set([g(cK),g(cS)].join(',').split(/[,;\n#]/).map(s=>s.trim()).filter(s=>s&&!/^(odontologia|dentista|dentistas|podcast|the one cast|theonecast|saude)$/i.test(s)))]};if(row.date&&(row.link||row.kw.length))rows.push(row)}return rows}
+async function sync(auto){if(!MCP||syncing)return;syncing=true;$('sync').disabled=true;status('Lendo a planilha…');
+try{const res=await MCP.callTool('Google Sheets','get_values',{spreadsheetId:SHEET,range:'A1:Z300'});const V=vals(res&&res.payload!==undefined?res.payload:res);if(!V||!V.length)throw new Error('vazio');
+SH={rows:parse(V),at:Date.now()};if(DB){try{await DB.doc('sheet/latest').set(SH)}catch(_){toast('Atualizado só para você: sem permissão para salvar para todos')}}
+merge();render();status('Carregando episódios…');if(!auto)toast('Painel atualizado com a planilha')}
+catch(err){status('Não consegui ler a planilha'+(err&&err.code?' ('+err.code+')':'')+'. Confira se o Google Sheets está conectado na sua conta e se a planilha está compartilhada com você.')}
+finally{syncing=false;$('sync').disabled=false}}
+const setCat=c=>{cat=c&&c!==cat?c:null;render()};
+document.addEventListener('click',ev=>{const a=ev.target.closest('a[href*="youtube.com"]');if(a){const art=a.closest('.ep');const n=art?(art.querySelector('.num')||{}).textContent:'';track(a.closest('.mom')?'moment':'watch',{ep:n,q:$('q').value.trim().slice(0,80)})}
+const b=ev.target.closest('[data-c],[data-s],[data-copy]');if(!b)return;
+if(b.dataset.s!==undefined){$('q').value=b.dataset.s;render();return}
+if(b.dataset.copy!==undefined){const e=ALL[+b.dataset.copy];if(!e)return;track('copy',{ep:String(e.n||'compilado'),q:$('q').value.trim().slice(0,80)});const txt=link(e);
+navigator.clipboard.writeText(txt).then(()=>toast('Link copiado'),()=>toast('Não foi possível copiar'));return}
+if(b.dataset.c!==undefined)setCat(b.dataset.c)});
+let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2200)}
+$('q').addEventListener('input',render);$('sort').addEventListener('change',render);$('f').addEventListener('submit',ev=>ev.preventDefault());
+$('clear').addEventListener('click',()=>{$('q').value='';cat=null;render();$('q').focus()});
+
+try{const s=JSON.parse(localStorage.getItem('toc-q')||'null');if(s){$('q').value=s.q||'';cat=s.cat||null;$('sort').value=['rel','new','old'].includes(s.so)?s.so:'rel'}}catch(_){}
+merge();render();status();
+(async()=>{try{const r=await fetch(SUPABASE_URL+'/rest/v1/toc_episodios?select=*&publicado=eq.true&order=data_postagem.desc.nullslast,numero.desc',{headers:SBH});if(!r.ok)throw new Error(r.status);SBROWS=await r.json();merge();render();
+const last=SBROWS.reduce((m,x)=>x.atualizado_em>m?x.atualizado_em:m,'');status(last?'Episódios atualizados em '+fmt(Date.parse(last))+'.':'');track('open')}catch(_){status('Mostrando a lista salva no painel (não foi possível carregar a base agora).')}})();
+}
+</script>
+</body>
+</html>

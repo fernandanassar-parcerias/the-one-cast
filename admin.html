@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The One Cast · Área de edição</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Área de edição do painel: mesma identidade do painel (marinho, laranja, Montserrat), sóbria e funcional */
+:root{color-scheme:light dark;--navy:#18324f;--or:#e1733c;--bg:light-dark(#fff,#0e1c2c);--ink:light-dark(#14263b,#eef2f6);--mut:light-dark(#566577,#a3b1c0);--line:light-dark(#dfe5ec,#22374e);--card:light-dark(#f6f8fa,#132538)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Montserrat,system-ui,sans-serif}
+header{background:var(--navy);color:#fff;padding:16px max(5vw,16px);display:flex;align-items:center;gap:14px;flex-wrap:wrap;border-top:3px solid var(--or)}
+header img{height:56px}header b{font-weight:800;font-size:18px}header .sp{flex:1}
+header button{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.6);border-radius:10px;padding:0 14px;min-height:40px;font:600 14px Montserrat;cursor:pointer}
+main{max-width:1100px;margin:0 auto;padding:24px max(5vw,16px) 60px}
+h1{font:800 26px Montserrat;margin:0 0 6px}p.m{color:var(--mut);margin:0 0 18px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
+input,textarea,select{width:100%;font:16px Montserrat;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+textarea{min-height:110px;resize:vertical}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:0 14px}
+.btn{font:700 15px Montserrat;min-height:44px;padding:0 18px;border-radius:10px;border:0;background:var(--or);color:#fff;cursor:pointer}
+.btn.sec{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+.btn:disabled{opacity:.6}
+.tabs{display:flex;gap:8px;margin:0 0 18px;flex-wrap:wrap}
+.tabs button{font:600 14px Montserrat;min-height:40px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mut);font-weight:600}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.click{cursor:pointer}tr.click:hover{background:var(--card)}
+.pill{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;background:var(--line)}
+.pill.off{background:#f6d7c6;color:#7a3413}
+.chk{display:flex;gap:8px;align-items:center;font-weight:600;font-size:14px;margin-top:16px}.chk input{width:auto}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.msg{margin-top:12px;font-size:14px;color:var(--mut)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}.kpi b{display:block;font:800 26px Montserrat}.kpi span{font-size:13px;color:var(--mut)}
+h2{font:800 18px Montserrat;margin:0 0 10px}
+.hint{font-size:13px;color:var(--mut);margin-top:4px}
+[hidden]{display:none!important}
+.scroll{overflow-x:auto}
+</style>
+</head>
+<body>
+<header><img src="logo-branco.png" alt="The One Cast"><b>Área de edição</b><span class="sp"></span><span id="who"></span><button id="sair" hidden>Sair</button></header>
+<main>
+  <section id="login" class="box" hidden>
+    <h1>Entrar</h1>
+    <p class="m">Digite seu e-mail. Você vai receber um link de acesso. Só e-mails cadastrados como editores conseguem alterar o painel.</p>
+    <form id="fl"><label for="em">E-mail</label><input id="em" type="email" required autocomplete="email">
+    <div class="acts"><button class="btn" id="bl">Enviar link de acesso</button></div></form>
+    <p class="msg" id="lmsg" role="status"></p>
+  </section>
+
+  <section id="app" hidden>
+    <div class="tabs"><button data-tab="eps" aria-pressed="true">Episódios</button><button data-tab="uso" aria-pressed="false">Uso do painel</button></div>
+
+    <div id="tab-eps">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px">
+        <div><h1>Episódios</h1><p class="m" style="margin:0">Clique em um episódio para editar. As mudanças aparecem no painel na hora.</p></div>
+        <button class="btn" id="novo">+ Novo episódio</button>
+      </div>
+      <div class="box scroll"><table><thead><tr><th class="n">EP</th><th>Título</th><th>Convidado</th><th>Data</th><th>Status</th></tr></thead><tbody id="lista"></tbody></table></div>
+
+      <div id="form" class="box" hidden style="margin-top:18px">
+        <h2 id="ftit">Editar episódio</h2>
+        <div class="row">
+          <div><label for="f-num">Número (deixe vazio se for compilado)</label><input id="f-num" type="number" min="1"></div>
+          <div><label for="f-data">Data de postagem</label><input id="f-data" type="date"></div>
+          <div><label for="f-dur">Duração</label><input id="f-dur" placeholder="1:15:03"></div>
+        </div>
+        <label for="f-tit">Título</label><input id="f-tit" required>
+        <label for="f-conv">Convidado</label><input id="f-conv">
+        <label for="f-yt">Link do YouTube</label><input id="f-yt" placeholder="https://www.youtube.com/watch?v=...">
+        <label for="f-temas">Temas (separados por vírgula)</label><input id="f-temas" placeholder="Vendas, Gestão">
+        <p class="hint">Temas usados hoje: <span id="temas-usados"></span></p>
+        <label for="f-kw">Palavras-chave, uma por linha, da mais importante para a menos importante</label><textarea id="f-kw"></textarea>
+        <label for="f-res">Resumo (2 a 3 linhas)</label><textarea id="f-res"></textarea>
+        <label class="chk"><input id="f-pub" type="checkbox" checked> Publicado (aparece para os consultores)</label>
+        <div class="acts"><button class="btn" id="salvar">Salvar</button><button class="btn sec" id="cancelar">Cancelar</button></div>
+        <p class="msg" id="fmsg" role="status"></p>
+      </div>
+    </div>
+
+    <div id="tab-uso" hidden>
+      <h1>Uso do painel</h1><p class="m">Contagens anônimas. Atualize a página para ver os números mais recentes.</p>
+      <div class="kpis" id="kpis"></div>
+      <div class="grid2">
+        <div class="box scroll"><h2>Por dia</h2><table id="t-dia"></table></div>
+        <div class="box scroll"><h2>Termos mais buscados (30 dias)</h2><table id="t-termos"></table></div>
+        <div class="box scroll"><h2>Episódios mais clicados (30 dias)</h2><table id="t-eps"></table></div>
+        <div class="box scroll"><h2>Buscas sem resultado</h2><p class="hint">Bons candidatos a pauta de novos episódios.</p><table id="t-sem"></table></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="negado" class="box" hidden><h1>Sem permissão</h1><p class="m">Este e-mail não está cadastrado como editor. Peça para a Fernanda incluir você.</p></section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script>
+{
+const SUPABASE_URL='https://ylelhuugdjdfwbuecarh.supabase.co';
+const SUPABASE_KEY='sb_publishable_VlhsT7Gyiqt22uLoLgdGhw_K2m7qiuG';
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const show=id=>['login','app','negado'].forEach(x=>$(x).hidden=x!==id);
+const ytId=u=>{const m=String(u||'').match(/(?:v=|youtu\.be\/|shorts\/)([\w-]{11})/);return m?m[1]:(/^[\w-]{11}$/.test(String(u||'').trim())?String(u).trim():'')};
+const br=d=>d?d.slice(8,10)+'/'+d.slice(5,7)+'/'+d.slice(0,4):'';
+let EPS=[],atual=null;
+
+async function boot(){const {data:{session}}=await sb.auth.getSession();if(!session){show('login');return}
+$('who').textContent=session.user.email;$('sair').hidden=false;
+const {data:ok}=await sb.rpc('toc_eh_editor');if(!ok){show('negado');return}
+show('app');await carregar()}
+
+async function carregar(){const {data,error}=await sb.from('toc_episodios').select('*').order('data_postagem',{ascending:false,nullsFirst:false}).order('numero',{ascending:false});
+if(error){$('lista').innerHTML='<tr><td colspan="5">Erro ao carregar: '+esc(error.message)+'</td></tr>';return}
+EPS=data;$('lista').innerHTML=EPS.map((e,i)=>`<tr class="click" data-i="${i}"><td class="n">${esc(e.numero??'—')}</td><td>${esc(e.titulo)}</td><td>${esc(e.convidado)}</td><td>${esc(br(e.data_postagem))}</td><td>${e.publicado?'<span class="pill">publicado</span>':'<span class="pill off">rascunho</span>'}</td></tr>`).join('');
+$('temas-usados').textContent=[...new Set(EPS.flatMap(e=>e.temas||[]))].sort().join(', ')}
+
+function abrir(e){atual=e;$('form').hidden=false;$('ftit').textContent=e?'Editar episódio':'Novo episódio';$('fmsg').textContent='';
+$('f-num').value=e?.numero??'';$('f-data').value=e?.data_postagem??'';$('f-dur').value=e?.duracao??'';$('f-tit').value=e?.titulo??'';$('f-conv').value=e?.convidado??'';
+$('f-yt').value=e?.youtube_id?'https://www.youtube.com/watch?v='+e.youtube_id:'';$('f-temas').value=(e?.temas||[]).join(', ');$('f-kw').value=(e?.palavras_chave||[]).join('\n');$('f-res').value=e?.resumo??'';$('f-pub').checked=e?e.publicado:false;
+$('form').scrollIntoView({behavior:'smooth',block:'start'})}
+
+async function salvar(){const tit=$('f-tit').value.trim();if(!tit){$('fmsg').textContent='O título é obrigatório.';return}
+const ytv=$('f-yt').value.trim(),id=ytId(ytv);if(ytv&&!id){$('fmsg').textContent='Não reconheci o link do YouTube. Cole o endereço completo do vídeo.';return}
+const row={numero:$('f-num').value?parseInt($('f-num').value,10):null,titulo:tit,convidado:$('f-conv').value.trim()||null,data_postagem:$('f-data').value||null,duracao:$('f-dur').value.trim()||null,youtube_id:id||null,
+temas:$('f-temas').value.split(',').map(s=>s.trim()).filter(Boolean),palavras_chave:$('f-kw').value.split('\n').map(s=>s.trim()).filter(Boolean),resumo:$('f-res').value.trim()||null,publicado:$('f-pub').checked,atualizado_em:new Date().toISOString()};
+$('salvar').disabled=true;$('fmsg').textContent='Salvando…';
+const q=atual?sb.from('toc_episodios').update(row).eq('id',atual.id):sb.from('toc_episodios').insert(row);const {error}=await q;$('salvar').disabled=false;
+if(error){$('fmsg').textContent=error.code==='23505'?'Já existe um episódio com esse número.':'Não foi possível salvar: '+error.message;return}
+$('fmsg').textContent='Salvo. Já está no painel.';await carregar();if(!atual)$('form').hidden=true}
+
+const tabela=(el,cols,rows)=>{el.innerHTML='<thead><tr>'+cols.map(c=>`<th class="${c[2]||''}">${esc(c[0])}</th>`).join('')+'</tr></thead><tbody>'+(rows.length?rows.map(r=>'<tr>'+cols.map(c=>`<td class="${c[2]||''}">${esc(typeof c[1]==='function'?c[1](r):r[c[1]])}</td>`).join('')+'</tr>').join(''):`<tr><td colspan="${cols.length}">Ainda sem dados.</td></tr>`)+'</tbody>'};
+async function uso(){const [d,t,e,s]=await Promise.all(['toc_uso_por_dia','toc_termos_mais_buscados','toc_episodios_mais_clicados','toc_buscas_sem_resultado'].map(v=>sb.from(v).select('*').limit(60)));
+const D=d.data||[],sem=D.slice(0,7),soma=k=>sem.reduce((a,x)=>a+(x[k]||0),0);
+$('kpis').innerHTML=[['aberturas','Aberturas (7 dias)'],['buscas','Buscas (7 dias)'],['cliques_video','Cliques em vídeo (7 dias)'],['links_copiados','Links copiados (7 dias)']].map(([k,l])=>`<div class="kpi"><b>${soma(k)}</b><span>${esc(l)}</span></div>`).join('');
+tabela($('t-dia'),[['Dia',r=>br(r.dia)],['Aberturas','aberturas','n'],['Buscas','buscas','n'],['Vídeos','cliques_video','n'],['Links','links_copiados','n']],D.slice(0,30));
+tabela($('t-termos'),[['Termo','termo'],['Vezes','vezes','n'],['Resultados (média)','media_resultados','n']],t.data||[]);
+tabela($('t-eps'),[['EP','episodio'],['Cliques em vídeo','cliques_video','n'],['Links copiados','links_copiados','n']],e.data||[]);
+tabela($('t-sem'),[['Termo','termo'],['Vezes','vezes','n'],['Última vez',r=>br(String(r.ultima_vez).slice(0,10))]],s.data||[])}
+
+$('fl').addEventListener('submit',async ev=>{ev.preventDefault();$('bl').disabled=true;$('lmsg').textContent='Enviando…';
+const {error}=await sb.auth.signInWithOtp({email:$('em').value.trim(),options:{emailRedirectTo:location.href.split('#')[0]}});$('bl').disabled=false;
+$('lmsg').textContent=error?'Não foi possível enviar: '+error.message:'Pronto! Abra o e-mail e clique no link para entrar.'});
+$('sair').addEventListener('click',async()=>{await sb.auth.signOut();location.reload()});
+$('novo').addEventListener('click',()=>abrir(null));$('cancelar').addEventListener('click',()=>{$('form').hidden=true});$('salvar').addEventListener('click',salvar);
+$('lista').addEventListener('click',ev=>{const tr=ev.target.closest('tr[data-i]');if(tr)abrir(EPS[+tr.dataset.i])});
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('tab-eps').hidden=b.dataset.tab!=='eps';$('tab-uso').hidden=b.dataset.tab!=='uso';if(b.dataset.tab==='uso')uso()}));
+sb.auth.onAuthStateChange(()=>{});boot();
+}
+</script>
+</body>
+</html>
